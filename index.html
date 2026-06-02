@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhysioRehab 360° Premium Enterprise ERP</title>
+  <!-- Tailwind CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <!-- Chart.js for Advanced Analytics Graphs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .sidebar-btn.active { background-color: #1E3A8A; color: #FFFFFF; border-left: 4px solid #00A896; }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 h-screen flex overflow-hidden">
+
+  <!-- SIDEBAR NAVIGATION PANEL -->
+  <aside class="w-64 bg-indigo-950 text-white flex flex-col shadow-2xl border-r border-gray-800 flex-shrink-0">
+    <div class="p-5 border-b border-gray-800 flex items-center space-x-3 bg-blue-950">
+      <span class="text-3xl">⚕️</span>
+      <div>
+        <h1 class="text-base font-black tracking-wider">PHYSIOREHAB 360</h1>
+        <p class="text-xs text-teal-400 font-bold uppercase tracking-widest">Enterprise ERP</p>
+      </div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+      <button onclick="switchTab('dashboard-tab')" id="btn-dashboard-tab" class="sidebar-btn w-full text-left px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white transition flex items-center space-x-3 active"><span>📊</span> <span>विस्तृत डैशबोर्ड</span></button>
+      <button onclick="switchTab('search-tab')" id="btn-search-tab" class="sidebar-btn w-full text-left px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white transition flex items-center space-x-3"><span>🔍</span> <span>मरीज खोजें & एडिट</span></button>
+      <button onclick="switchTab('reg-tab')" id="btn-reg-tab" class="sidebar-btn w-full text-left px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white transition flex items-center space-x-3"><span>👤</span> <span>नया रजिस्ट्रेशन</span></button>
+      <button onclick="switchTab('log-tab')" id="btn-log-tab" class="sidebar-btn w-full text-left px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white transition flex items-center space-x-3"><span>💰</span> <span>कлеक्शन & सत्र हाजिरी</span></button>
+      <button onclick="switchTab('audit-tab')" id="btn-audit-tab" class="sidebar-btn w-full text-left px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider text-gray-400 hover:bg-gray-800 hover:text-white transition flex items-center space-x-3"><span>🔒</span> <span>एंटी-थेफ्ट ऑडिट</span></button>
+    </nav>
+    <div class="p-4 border-t border-gray-800 text-center text-xs text-gray-500 font-medium">
+      v2.0 - Arnav Srivastava © 2024
+    </div>
+  </aside>
+
+  <!-- MAIN MAIN VIEW CONTENT CONTAINER -->
+  <main class="flex-1 overflow-y-auto p-6 md:p-8">
+    
+    <!-- TAB 1: ADVANCED DASHBOARD WITH CHART -->
+    <div id="dashboard-tab" class="tab-content active space-y-6">
+      <div class="flex justify-between items-center bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+        <div>
+          <h2 class="text-xl font-black text-gray-900">क्लीनिक एनालिसिस डैशबोर्ड</h2>
+          <p class="text-xs text-gray-400 mt-0.5">रीयल-टाइम क्लाउड डेटाबेस आंकड़े और ट्रेंड विश्लेषण</p>
+        </div>
+        <button onclick="loadMetrics()" class="bg-blue-900 text-white px-5 py-2.5 rounded-xl hover:bg-blue-800 font-bold text-xs tracking-wider transition shadow-md">🔄 लाइव डेटा रीफ्रेश</button>
+      </div>
+
+      <!-- METRIC CARDS -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <p class="text-xs font-bold uppercase text-gray-400 tracking-wider">कुल पंजीकृत मरीज</p>
+          <p id="m-totalPatients" class="text-3xl font-black text-gray-900 mt-2">...</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <p class="text-xs font-bold uppercase text-gray-400 tracking-wider">सक्रिय केस (Active)</p>
+          <p id="m-activePatients" class="text-3xl font-black text-emerald-600 mt-2">...</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <p class="text-xs font-bold uppercase text-gray-400 tracking-wider">कुल बकाया पैसा (Due)</p>
+          <p id="m-totalDue" class="text-3xl font-black text-amber-500 mt-2">₹ ...</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+          <p class="text-xs font-bold uppercase text-gray-400 tracking-wider">कैश विसंगति (Shortage)</p>
+          <p id="m-shortage" class="text-3xl font-black text-rose-600 mt-2">₹ ...</p>
+        </div>
+      </div>
+
+      <!-- ADVANCED INTERACTIVE GRAPHS SECTION -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between h-80">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">📈 वित्तीय तुलना चार्ट (Revenue vs Due Analysis)</h3>
+          <div class="flex-1 min-h-0 relative">
+            <canvas id="financialChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between h-80">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">🩻 मरीजों की स्थिति अनुपात (Patient Status Breakdown)</h3>
+          <div class="flex-1 min-h-0 relative flex justify-center">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ADVANCED SEARCH & EDIT STATION -->
+    <div id="search-tab" class="tab-content space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border p-6">
+        <h3 class="text-lg font-black text-gray-900 border-b pb-3 mb-4">🔍 मरीज सर्च और लाइव संपादन पैनल</h3>
+        
+        <div class="flex gap-2 max-w-lg mb-6">
+          <input type="text" id="search-input" placeholder="मरीज का नाम या Patient ID लिखें..." class="w-full border-2 border-gray-200 p-3 rounded-xl focus:border-blue-900 outline-none font-medium text-sm">
+          <button onclick="searchPatient()" class="bg-blue-900 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-800 transition shadow">खोजें</button>
+        </div>
+
+        <!-- DYNAMIC DATA UPDATE WORKBENCH -->
+        <div id="edit-panel" class="hidden border-2 border-teal-500 rounded-2xl p-6 bg-teal-50 bg-opacity-30 space-y-4">
+          <div class="flex justify-between items-center border-b border-teal-200 pb-2">
+            <h4 class="text-xs font-black text-teal-800 uppercase tracking-wider">📋 लाइव डेटाबेस एडिटर</h4>
+            <span id="edit-patient-id" class="bg-teal-600 text-white font-bold text-xs px-3 py-1 rounded-full">ID: --</span>
+          </div>
+
+          <form id="editForm" onsubmit="updatePatientData(); return false;" class="space-y-4">
+            <input type="hidden" id="edit-row-index">
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">मरीज का नाम</label>
+                <input type="text" id="edit-name" required class="w-full border p-2 bg-white rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">उम्र (Age)</label>
+                <input type="number" id="edit-age" required class="w-full border p-2 bg-white rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">लिंग (Gender)</label>
+                <select id="edit-gender" class="w-full border p-2 bg-white rounded-lg text-sm">
+                  <option value="M">पुरुष (Male)</option>
+                  <option value="F">महिला (Female)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-white p-3 rounded-xl border border-gray-200">
+              <input type="text" id="edit-district" placeholder="ज़िला" required class="border p-1.5 text-xs rounded bg-gray-50 focus:bg-white outline-none">
+              <input type="text" id="edit-tehsil" placeholder="तहसील" required class="border p-1.5 text-xs rounded bg-gray-50 focus:bg-white outline-none">
+              <input type="text" id="edit-block" placeholder="ब्लॉक" required class="border p-1.5 text-xs rounded bg-gray-50 focus:bg-white outline-none">
+              <input type="text" id="edit-village" placeholder="ग्राम/वार्ड" required class="border p-1.5 text-xs rounded bg-gray-50 focus:bg-white outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">बीमारी (Diagnosis)</label>
+                <input type="text" id="edit-diagnosis" required class="w-full border p-2 bg-white rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">करंट दर्द (Pain VAS 1-10)</label>
+                <input type="number" id="edit-current-pain" min="1" max="10" required class="w-full border p-2 bg-white rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">इलाज की वर्तमान स्थिति</label>
+                <select id="edit-status" class="w-full border p-2 bg-white rounded-lg font-bold text-sm">
+                  <option value="Active">Active (इलाज जारी)</option>
+                  <option value="Completed">Completed (ठीक हो गए)</option>
+                  <option value="Drop-out">Drop-out (बीच में छोड़ा)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-3 border-dashed border-teal-300">
+              <input type="number" id="edit-sessions" placeholder="कुल सिटिंग्स" required class="border p-2 bg-white rounded-lg text-sm">
+              <input type="number" id="edit-cost" placeholder="कुल फीस" class="border p-2 bg-white rounded-lg text-sm">
+              <input type="number" id="edit-paid" placeholder="कुल जमा" class="border p-2 bg-gray-100 rounded-lg text-sm" readonly>
+            </div>
+
+            <button type="submit" class="w-full bg-teal-600 text-white p-3 rounded-xl font-bold hover:bg-teal-700 transition shadow">⚡ मास्टर डेटाबेस में संशोधित विवरण सेव करें</button>
+          </form>
+          <div id="edit-msg" class="hidden p-2 rounded text-center font-bold text-xs"></div>
+        </div>
+        
+        <div id="search-placeholder" class="text-center py-16 border-2 border-dashed rounded-2xl text-gray-400 font-medium text-sm">
+          मरीज का नाम या यूनिक कोड लिखकर सर्च करें, संपादन स्क्रीन यहाँ ओपन हो जाएगी।
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: REGISTRATION -->
+    <div id="reg-tab" class="tab-content max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border p-6">
+        <h3 class="text-lg font-black text-gray-900 border-b pb-3 mb-4">👤 नया मरीज 360° रजिस्ट्रेशन</h3>
+        <form id="regForm" class="space-y-4">
+          <input type="text" id="reg-name" placeholder="मरीज का पूरा नाम" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl outline-none focus:border-blue-900 text-sm">
+          <div class="grid grid-cols-2 gap-4">
+            <input type="number" id="reg-age" placeholder="उम्र" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl outline-none text-sm">
+            <select id="reg-gender" class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm"><option value="M">पुरुष (Male)</option><option value="F">महिला (Female)</option></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3 bg-gray-50 p-4 rounded-xl border border-gray-100">
+            <input type="text" id="reg-district" placeholder="ज़िला (जैसे Bhadohi)" required class="border p-2 bg-white rounded-lg text-sm">
+            <input type="text" id="reg-tehsil" placeholder="तहसील" required class="border p-2 bg-white rounded-lg text-sm">
+            <input type="text" id="reg-block" placeholder="ब्लॉक" required class="border p-2 bg-white rounded-lg text-sm">
+            <input type="text" id="reg-village" placeholder="ग्राम / वार्ड नाम" required class="border p-2 bg-white rounded-lg text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" id="reg-diagnosis" placeholder="मुख्य बीमारी (जैसे Sciatica Pain)" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+            <input type="number" id="reg-pain" placeholder="शुरुआती दर्द स्तर (1-10)" min="1" max="10" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <input type="number" id="reg-sessions" placeholder="कुल पैकेज सिटिंग्स" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+            <input type="number" id="reg-cost" placeholder="कुल तय फीस (₹)" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+            <input type="number" id="reg-paid" placeholder="एडवांस जमा (₹)" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+          </div>
+          <button type="submit" class="w-full bg-blue-900 text-white p-3.5 rounded-xl font-bold hover:bg-blue-800 shadow transition text-sm">💾 नया पंजीकरण क्लाउड पर सिंक करें</button>
+        </form>
+        <div id="reg-msg" class="hidden mt-4 p-3 rounded text-center font-bold text-xs"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DAILY TRANSACTION LOGS -->
+    <div id="log-tab" class="tab-content max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border p-6">
+        <h3 class="text-lg font-black text-gray-900 border-b pb-3 mb-4">💰 दैनिक सत्र हाजिरी एवं फीस कलेक्शन</h3>
+        <form id="logForm" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" id="log-id" placeholder="मरीज यूनिक कोड (जैसे P-101)" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+            <input type="text" id="log-part" placeholder="विवरण (जैसे Session 4 Visit)" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <input type="number" id="log-amt" placeholder="कलेक्टेड फीस राशि (₹)" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+            <select id="log-mode" class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm"><option value="Cash">Cash (नकद)</option><option value="UPI/Online">UPI / Online QR</option><option value="Package">Package (₹0 Visit Entry)</option></select>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <select id="log-pt" class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+              <option value="Dr. Amit Kumar">Dr. Amit Kumar (Senior PT)</option>
+              <option value="Dr. Pooja Sharma">Dr. Pooja Sharma (Consultant)</option>
+              <option value="Rahul Verma">Rahul Verma (Assistant)</option>
+            </select>
+            <input type="text" id="log-staff" placeholder="रिसेप्शनिस्ट स्टाफ का नाम" required class="w-full border-2 border-gray-100 p-2.5 rounded-xl text-sm">
+          </div>
+          <button type="submit" class="w-full bg-teal-600 text-white p-3.5 rounded-xl font-bold hover:bg-teal-700 shadow transition text-sm">⚡ दैनिक हाजिरी और लेनदेन लॉक करें</button>
+        </form>
+        <div id="log-msg" class="hidden mt-4 p-3 rounded text-center font-bold text-xs"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: CASH AUDIT -->
+    <div id="audit-tab" class="tab-content max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border p-6">
+        <h3 class="text-lg font-black text-gray-900 border-b pb-2 mb-4">🔒 दैनिक गल्ला कैश मिलान (Anti-Theft Counter)</h3>
+        <form id="auditForm" class="space-y-3">
+          <div class="flex justify-between items-center text-sm"><span>₹ 500</span><input type="number" data-denom="500" value="0" class="audit-count border p-1.5 text-center rounded-lg w-24"></div>
+          <div class="flex justify-between items-center text-sm"><span>₹ 200</span><input type="number" data-denom="200" value="0" class="audit-count border p-1.5 text-center rounded-lg w-24"></div>
+          <div class="flex justify-between items-center text-sm"><span>₹ 100</span><input type="number" data-denom="100" value="0" class="audit-count border p-1.5 text-center rounded-lg w-24"></div>
+          <div class="flex justify-between items-center text-sm"><span>₹ 50</span><input type="number" data-denom="50" value="0" class="audit-count border p-1.5 text-center rounded-lg w-24"></div>
+          <div class="flex justify-between items-center text-sm"><span>₹ 10</span><input type="number" data-denom="10" value="0" class="audit-count border p-1.5 text-center rounded-lg w-24"></div>
+          <button type="submit" class="w-full bg-rose-700 text-white p-3.5 rounded-xl font-bold hover:bg-rose-800 shadow transition text-sm">🔒 गल्ला वेरिफिकेशन लॉक करें</button>
+        </form>
+        <div id="audit-msg" class="hidden mt-4 p-3 rounded text-center font-bold text-xs"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
